@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4CAF50">
+<title>わかば - 学食アプリ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.emj{font-style:normal;line-height:1;display:inline-block}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;background:#FAFFF5;color:#333;-webkit-tap-highlight-color:transparent}
+
+.app-wrap{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:#FAFFF5;position:relative}
+@media(min-width:521px){body{background:#E8F5E9}.app-wrap{border-left:.5px solid #C8E6C9;border-right:.5px solid #C8E6C9}}
+
+.app-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#FAFFF5;border-bottom:.5px solid #E8F5E9;flex-shrink:0;position:sticky;top:0;z-index:10}
+.app-logo{font-size:22px;font-weight:600;color:#4CAF50;display:flex;align-items:center;gap:8px}
+.logo-icon{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#81D453,#4CAF50);display:flex;align-items:center;justify-content:center;color:#fff}
+.logo-icon .emj{font-size:20px}
+.header-icons{display:flex;gap:16px;color:#999}
+.header-icons .emj{font-size:24px;cursor:pointer}
+.notif-dot{width:7px;height:7px;border-radius:50%;background:#FF5252;display:inline-block;position:relative;top:-8px;left:-6px}
+
+.page{display:none;flex:1;overflow-y:auto;padding:16px 16px 20px;-webkit-overflow-scrolling:touch}
+.page.active{display:block}
+
+.bottom-nav{display:flex;background:#fff;border-top:.5px solid #E8F5E9;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 8px;cursor:pointer;font-size:10px;color:#BDBDBD;transition:color .15s;-webkit-user-select:none;user-select:none}
+.nav-item.active{color:#4CAF50}
+.nav-item .emj{font-size:26px}
+
+/* home */
+.greeting{font-size:15px;color:#666;margin-bottom:14px}
+.greeting strong{color:#333;font-weight:500}
+.hours-card{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:14px;border:.5px solid #E8F5E9;cursor:pointer}
+.hours-top{display:flex;align-items:center;justify-content:space-between}
+.hours-left{display:flex;align-items:center;gap:10px}
+.hours-status{font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px}
+.hs-open{background:#E8F5E9;color:#2E7D32}
+.hs-short{background:#FFF3E0;color:#E65100}
+.hs-closed{background:#FFEBEE;color:#C62828}
+.hours-time{font-size:14px;color:#555;margin-top:2px}
+.hours-detail{margin-top:12px;padding-top:12px;border-top:.5px solid #F0F0F0;display:none}
+.hours-detail.show{display:block}
+.hours-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;color:#666}
+.hours-row .hr-day{color:#999}
+.hours-note{font-size:11px;color:#E65100;margin-top:8px;background:#FFF8E1;padding:8px 10px;border-radius:8px}
+
+.hero-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.hero-card{border-radius:18px;padding:20px 14px;cursor:pointer;text-align:center;transition:transform .1s}
+.hero-card:active{transform:scale(.97)}
+.hero-card.order{background:linear-gradient(135deg,#E8F5E9,#C8E6C9)}
+.hero-card.crowd{background:linear-gradient(135deg,#FFF8E1,#FFECB3)}
+.card-icon{width:52px;height:52px;border-radius:14px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#fff}
+.hero-card.order .card-icon{color:#4CAF50}
+.hero-card.crowd .card-icon{color:#FFB300}
+.card-icon .emj{font-size:30px}
+.card-title{font-size:14px;font-weight:500;color:#333;margin-bottom:2px}
+.card-sub{font-size:11px;color:#888}
+.tip-banner{background:#E8F5E9;border-radius:14px;padding:12px 14px;font-size:12px;color:#2E7D32;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.tip-banner .emj{font-size:20px;flex-shrink:0}
+.section-title{font-size:15px;font-weight:500;color:#555;margin:16px 0 10px;display:flex;align-items:center;gap:6px}
+.rec-card{background:#fff;border-radius:16px;overflow:hidden;margin-bottom:10px;cursor:pointer;border:.5px solid #E8F5E9;transition:transform .1s}
+.rec-card:active{transform:scale(.98)}
+.rec-img{width:100%;height:130px;object-fit:cover;display:block;background:#F0F0F0}
+.rec-body{padding:14px}
+.rec-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.rec-name{font-size:15px;font-weight:500;color:#333}
+.rec-price{font-size:16px;font-weight:500;color:#4CAF50}
+.rec-desc{font-size:12px;color:#999;line-height:1.6;margin-top:4px}
+.badge{display:inline-block;font-size:10px;padding:3px 10px;border-radius:20px;margin-right:4px}
+.badge-pop{background:#FFE0E3;color:#E53935}
+.badge-new{background:#E0F7FA;color:#00838F}
+.badge-limited{background:#FFF3E0;color:#E65100}
+
+/* menu */
+.date-selector{display:flex;align-items:center;gap:8px;margin-bottom:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.date-selector::-webkit-scrollbar{display:none}
+.date-chip{flex-shrink:0;min-width:58px;padding:8px 4px;border-radius:14px;text-align:center;background:#fff;border:.5px solid #F0F0F0;cursor:pointer;transition:all .15s}
+.date-chip.active{background:#4CAF50;border-color:#4CAF50}
+.date-chip.active .dc-day,.date-chip.active .dc-date{color:#fff}
+.dc-day{font-size:11px;color:#999;margin-bottom:2px}
+.dc-date{font-size:15px;font-weight:600;color:#333}
+.date-chip.today .dc-day{color:#4CAF50}
+.date-chip.today.active .dc-day{color:#fff}
+.cat-tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{padding:8px 18px;border-radius:20px;font-size:13px;border:none;background:#EEE;cursor:pointer;white-space:nowrap;color:#777;transition:all .15s;-webkit-user-select:none;user-select:none}
+.cat-tab.active{background:#4CAF50;color:#fff;font-weight:500}
+.menu-item{display:flex;align-items:center;padding:12px;background:#fff;border-radius:14px;margin-bottom:8px;border:.5px solid #F0F0F0}
+.mi-thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;margin-right:12px;background:#F0F0F0;flex-shrink:0;cursor:pointer}
+.mi-info{flex:1;cursor:pointer;min-width:0}
+.mi-name{font-size:14px;font-weight:500;color:#333;margin-bottom:2px}
+.mi-cal{font-size:11px;color:#bbb}
+.mi-price{font-size:14px;font-weight:500;color:#4CAF50;white-space:nowrap;margin-left:8px}
+.mi-add{width:32px;height:32px;border-radius:50%;background:#4CAF50;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:8px;color:#fff;flex-shrink:0;transition:transform .1s}
+.mi-add:active{transform:scale(.88)}
+.mi-add .emj{font-size:18px}
+.menu-empty{text-align:center;padding:40px 0;color:#bbb;font-size:13px}
+
+/* detail */
+.detail-back{display:flex;align-items:center;gap:4px;font-size:13px;color:#888;cursor:pointer;margin-bottom:14px;padding:4px 0}
+.detail-back .emj{font-size:18px}
+.detail-card{background:#fff;border-radius:18px;overflow:hidden;border:.5px solid #E8F5E9}
+.detail-img{width:100%;height:200px;object-fit:cover;display:block;background:#F0F0F0}
+.detail-inner{padding:18px}
+.detail-name{font-size:19px;font-weight:500;color:#333;margin-bottom:4px}
+.detail-kcal{font-size:13px;color:#999}
+.detail-price{font-size:19px;font-weight:500;color:#4CAF50}
+.fav-btn{width:40px;height:40px;border-radius:50%;background:#F5F5F5;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+.fav-btn:active{transform:scale(.85)}
+.fav-btn.on{background:#FFEBEE}
+.fav-btn .emj{font-size:20px}
+.detail-img-note{font-size:10px;color:#bbb;text-align:right;padding:4px 18px 0}
+.pfc-section{margin:18px 0}
+.pfc-title{font-size:13px;font-weight:500;color:#555;margin-bottom:12px}
+.pfc-ring-wrap{display:flex;justify-content:center;gap:24px;margin:14px 0 10px}
+.pfc-ring-item{text-align:center}
+.pfc-ring-label{font-size:11px;color:#999;margin-top:4px}
+.pfc-ring-val{font-size:14px;font-weight:500}
+.pfc-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pfc-label{width:52px;font-size:12px;font-weight:500;text-align:right}
+.pfc-bar-bg{flex:1;height:10px;border-radius:5px;background:#F5F5F5;overflow:hidden}
+.pfc-bar-fill{height:100%;border-radius:5px;transition:width .4s}
+.pfc-val{width:36px;font-size:12px;color:#888;text-align:right}
+.allergen-section{margin-top:18px;padding-top:16px;border-top:.5px solid #F0F0F0}
+.allergen-title{font-size:13px;font-weight:500;color:#555;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.allergen-title .emj{font-size:17px}
+.allergen-list{display:flex;flex-wrap:wrap;gap:6px}
+.allergen-tag{font-size:12px;padding:5px 14px;border-radius:20px;background:#FFF3E0;color:#E65100;border:.5px solid #FFE0B2}
+.allergen-none{font-size:12px;color:#aaa;padding:4px 0}
+.addon-section{margin-top:18px;padding-top:16px;border-top:.5px solid #F0F0F0}
+.addon-title{font-size:13px;font-weight:500;color:#555;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.addon-title .emj{font-size:17px}
+.addon-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#F9FBF6;border-radius:12px;margin-bottom:8px}
+.addon-left{display:flex;align-items:center;gap:8px}
+.addon-check{width:22px;height:22px;border-radius:6px;border:1.5px solid #C8E6C9;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s}
+.addon-check.checked{background:#4CAF50;border-color:#4CAF50}
+.addon-check .emj{font-size:15px;color:#fff;opacity:0}
+.addon-check.checked .emj{opacity:1}
+.addon-name{font-size:13px;color:#444}
+.addon-cal{font-size:10px;color:#bbb}
+.addon-price{font-size:13px;font-weight:500;color:#4CAF50}
+
+/* bento */
+.bento-banner{background:linear-gradient(135deg,#FFF3E0,#FFE0B2);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;margin-bottom:16px;border:.5px solid #FFD54F;transition:transform .1s}
+.bento-banner:active{transform:scale(.98)}
+.bento-emoji{font-size:34px}
+.bb-title{font-size:14px;font-weight:600;color:#E65100;display:flex;align-items:center;gap:6px}
+.bb-new{font-size:9px;background:#FF7043;color:#fff;padding:2px 7px;border-radius:10px}
+.bb-sub{font-size:11px;color:#8D6E63;margin-top:3px;line-height:1.5}
+.slot-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.slot-chip{padding:8px 16px;border-radius:12px;background:#fff;border:1.5px solid #F0F0F0;font-size:13px;color:#666;cursor:pointer;transition:all .15s}
+.slot-chip.active{border-color:#4CAF50;background:#F9FBF6;color:#2E7D32;font-weight:500}
+.pay-option.disabled{opacity:.45;pointer-events:none}
+
+/* crowd */
+.crowd-main{text-align:center;padding:20px 0}
+.crowd-circle{width:130px;height:130px;border-radius:50%;margin:0 auto 14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.crowd-circle.lv-low{background:#E8F5E9;border:3px solid #81C784}
+.crowd-circle.lv-mid{background:#FFF8E1;border:3px solid #FFD54F}
+.crowd-circle.lv-high{background:#FFEBEE;border:3px solid #EF9A9A}
+.cl-emoji{font-size:36px}
+.cl-text{font-size:13px;font-weight:500;margin-top:2px}
+.crowd-wait{font-size:14px;color:#999;margin-bottom:16px}
+.time-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.time-card{background:#fff;border-radius:14px;padding:14px;text-align:center;border:.5px solid #F0F0F0}
+.tc-time{font-size:12px;color:#999;margin-bottom:4px}
+.tc-bar{height:6px;border-radius:3px;background:#F0F0F0;margin:6px 0}
+.tc-bar-fill{height:100%;border-radius:3px}
+.tc-label{font-size:12px;font-weight:500}
+
+/* coupon */
+.coupon-card{display:flex;align-items:stretch;background:#fff;border-radius:16px;overflow:hidden;margin-bottom:12px;border:.5px solid #E8F5E9;position:relative}
+.coupon-left{width:96px;flex-shrink:0;background:linear-gradient(135deg,#66BB6A,#43A047);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
+.coupon-val{font-size:24px;font-weight:700;line-height:1}
+.coupon-val small{font-size:13px;font-weight:500}
+.coupon-unit{font-size:11px;margin-top:2px;opacity:.9}
+.coupon-right{flex:1;padding:12px 14px;display:flex;flex-direction:column;justify-content:center}
+.coupon-name{font-size:14px;font-weight:500;color:#333;margin-bottom:3px}
+.coupon-cond{font-size:11px;color:#999;line-height:1.5}
+.coupon-expire{font-size:10px;color:#E65100;margin-top:4px}
+.coupon-btn{align-self:flex-start;margin-top:8px;font-size:12px;font-weight:500;color:#fff;background:#4CAF50;border:none;padding:6px 16px;border-radius:16px;cursor:pointer}
+.coupon-btn.used{background:#ccc}
+.coupon-notch{position:absolute;left:88px;width:16px;height:16px;border-radius:50%;background:#FAFFF5;border:.5px solid #E8F5E9}
+.coupon-notch.top{top:-8px}
+.coupon-notch.bottom{bottom:-8px}
+
+/* cart */
+.cart-empty{text-align:center;padding:50px 0}
+.ce-circle{width:80px;height:80px;border-radius:50%;background:#F1F8E9;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+.ce-circle .emj{font-size:38px}
+.cart-empty p{font-size:14px;color:#aaa;margin-bottom:16px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#fff;border-radius:14px;margin-bottom:8px;border:.5px solid #F0F0F0}
+.ci-qty{display:flex;align-items:center;gap:10px}
+.ci-qty button{width:30px;height:30px;border-radius:50%;border:1.5px solid #E0E0E0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#666}
+.ci-qty button:active{background:#F5F5F5}
+.ci-qty button .emj{font-size:16px}
+.ci-qty span{font-size:15px;font-weight:500;min-width:18px;text-align:center;color:#333}
+.cart-section-label{font-size:12px;color:#999;margin:16px 4px 8px}
+.pay-option{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border-radius:14px;margin-bottom:8px;border:1.5px solid #F0F0F0;cursor:pointer;transition:all .15s}
+.pay-option.selected{border-color:#4CAF50;background:#F9FBF6}
+.pay-radio{width:20px;height:20px;border-radius:50%;border:2px solid #ccc;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.pay-option.selected .pay-radio{border-color:#4CAF50}
+.pay-option.selected .pay-radio::after{content:'';width:10px;height:10px;border-radius:50%;background:#4CAF50}
+.pay-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px}
+.pay-name{font-size:14px;font-weight:500;color:#333}
+.pay-sub{font-size:11px;color:#999;margin-top:1px}
+.coupon-apply-row{display:flex;align-items:center;justify-content:space-between;padding:14px;background:#fff;border-radius:14px;margin-bottom:8px;border:.5px solid #F0F0F0;cursor:pointer}
+.coupon-apply-left{display:flex;align-items:center;gap:10px;font-size:14px;color:#333}
+.coupon-apply-left .emj{font-size:22px}
+.coupon-applied-tag{font-size:12px;color:#E53935;font-weight:500}
+.summary-row{display:flex;justify-content:space-between;font-size:13px;color:#666;padding:4px 4px}
+.summary-row.total{font-size:17px;font-weight:500;color:#333;padding:12px 4px 4px}
+.summary-row.total span:last-child{color:#4CAF50}
+.summary-row.discount span:last-child{color:#E53935}
+
+/* buttons */
+.btn-primary{display:block;width:100%;padding:14px;border-radius:14px;background:#4CAF50;color:#fff;border:none;font-size:15px;font-weight:500;cursor:pointer;text-align:center;transition:transform .1s}
+.btn-primary:active{transform:scale(.98);opacity:.9}
+.btn-primary:disabled{background:#ccc;cursor:not-allowed;transform:none}
+.btn-outline{display:block;width:100%;padding:14px;border-radius:14px;background:#fff;color:#4CAF50;border:1.5px solid #C8E6C9;font-size:15px;font-weight:500;cursor:pointer;text-align:center}
+.btn-outline:active{background:#F1F8E9}
+
+/* my page */
+.my-card{background:#fff;border-radius:16px;padding:16px;margin-bottom:10px;border:.5px solid #F0F0F0}
+.my-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:10px 0;cursor:pointer}
+.my-row+.my-row{border-top:.5px solid #F5F5F5}
+.my-row-label{color:#555;display:flex;align-items:center;gap:10px}
+.my-row-label .emj{font-size:22px}
+
+/* order done */
+.order-done{text-align:center;padding:30px 0}
+.od-circle{width:88px;height:88px;border-radius:50%;background:#E8F5E9;margin:0 auto 16px;display:flex;align-items:center;justify-content:center}
+.od-circle .emj{font-size:44px}
+
+/* toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:12px 22px;border-radius:24px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100;max-width:320px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.toast.show{opacity:1}
+
+/* tutorial */
+.tutorial-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:center;justify-content:center;padding:24px}
+.tutorial-overlay.show{display:flex}
+.tutorial-box{background:#fff;border-radius:22px;max-width:340px;width:100%;padding:28px 24px 22px;text-align:center;animation:popIn .3s}
+@keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.tut-icon{width:72px;height:72px;border-radius:20px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.tut-title{font-size:18px;font-weight:600;color:#333;margin-bottom:10px}
+.tut-text{font-size:14px;color:#777;line-height:1.7;margin-bottom:20px}
+.tut-dots{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.tut-dot{width:7px;height:7px;border-radius:50%;background:#E0E0E0;transition:all .2s}
+.tut-dot.active{background:#4CAF50;width:20px;border-radius:4px}
+.tut-btns{display:flex;gap:10px}
+.tut-skip{flex:1;padding:12px;border-radius:12px;background:#F5F5F5;color:#999;border:none;font-size:14px;cursor:pointer}
+.tut-next{flex:2;padding:12px;border-radius:12px;background:#4CAF50;color:#fff;border:none;font-size:14px;font-weight:500;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="app-wrap">
+  <header class="app-header">
+    <div class="app-logo"><div class="logo-icon"><span class="emj" style="">🌿</span></div> わかば</div>
+    <div class="header-icons">
+      <span style="position:relative"><span class="emj" id="bell-icon" style="">🔔</span><span class="notif-dot"></span></span>
+    </div>
+  </header>
+
+  <!-- ホーム -->
+  <main class="page active" id="p-home">
+    <div class="greeting" id="greeting-text"></div>
+
+    <div class="hours-card" onclick="toggleHours()">
+      <div class="hours-top">
+        <div class="hours-left">
+          <span class="emj" style="font-size:24px">🕐</span>
+          <div>
+            <span class="hours-status hs-open" id="hours-status">営業中</span>
+            <div class="hours-time" id="hours-time">11:00 - 14:30</div>
+          </div>
+        </div>
+        <span class="emj" id="hours-chevron" style="font-size:20px;color:#ccc;transition:transform .2s">⌄</span>
+      </div>
+      <div class="hours-detail" id="hours-detail">
+        <div class="hours-row"><span class="hr-day">月〜金（通常）</span><span>11:00 - 14:30</span></div>
+        <div class="hours-row"><span class="hr-day">土曜（短縮）</span><span>11:00 - 13:30</span></div>
+        <div class="hours-row"><span class="hr-day">日・祝</span><span>定休日</span></div>
+        <div class="hours-row"><span class="hr-day">試験期間中</span><span>11:00 - 13:30</span></div>
+        <div class="hours-note" id="hours-note" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="hero-cards">
+      <div class="hero-card order" onclick="go(2)">
+        <div class="card-icon"><span class="emj" style="">📱</span></div>
+        <div class="card-title">モバイルオーダー</div>
+        <div class="card-sub">並ばず注文</div>
+      </div>
+      <div class="hero-card crowd" onclick="go(3)">
+        <div class="card-icon"><span class="emj" style="">👥</span></div>
+        <div class="card-title">混雑状況</div>
+        <div class="card-sub">いまの空き状況</div>
+      </div>
+    </div>
+
+    <div class="tip-banner">
+      <span class="emj" style="">✨</span>
+      <span>モバイルオーダーなら食券機に並ばず受け取れます</span>
+    </div>
+
+    <div class="bento-banner" onclick="goBento()">
+      <div class="bento-emoji">🍱</div>
+      <div class="bento-info">
+        <div class="bb-title"><span class="bb-new">NEW</span> お弁当キャンパス受け取り</div>
+        <div class="bb-sub">お弁当なら各校舎の受付カウンターで受け取りOK！<br>食堂まで行かなくても大丈夫</div>
+      </div>
+      <span class="emj" style="margin-left:auto;color:#FFB300;font-size:20px">›</span>
+    </div>
+
+    <div class="section-title">今日のおすすめ</div>
+    <div id="home-recommend"></div>
+  </main>
+
+  <!-- メニュー -->
+  <main class="page" id="p-menu">
+    <div id="menu-main">
+      <div class="date-selector" id="date-selector"></div>
+      <div class="cat-tabs" id="cat-tabs"></div>
+      <div id="mlist"></div>
+    </div>
+    <div id="menu-detail" style="display:none"></div>
+  </main>
+
+  <!-- オーダー -->
+  <main class="page" id="p-order">
+    <div class="section-title"><span class="emj" style="font-size:20px">🛒</span> カート</div>
+    <div id="cart"></div>
+  </main>
+
+  <!-- 混雑 -->
+  <main class="page" id="p-crowd">
+    <div class="crowd-main">
+      <div class="crowd-circle lv-mid" id="crowd-circle">
+        <div class="cl-emoji" id="crowd-emoji">&#x1F60A;</div>
+        <div class="cl-text" id="crowd-label">やや混雑</div>
+      </div>
+      <div class="crowd-wait" id="crowd-wait">待ち時間の目安: 約5分</div>
+      <div style="font-size:12px;color:#bbb" id="crowd-now"></div>
+    </div>
+    <div class="section-title" style="font-size:13px">時間帯ごとの予測</div>
+    <div class="time-grid" id="time-grid"></div>
+    <div style="margin-top:14px;background:#fff;border-radius:14px;padding:12px 14px;font-size:12px;color:#999;border:.5px solid #F0F0F0;display:flex;align-items:center;gap:8px">
+      <span class="emj" style="font-size:17px;color:#BDBDBD">ℹ️</span>
+      食券機の利用データから算出（デモのため時刻に応じて自動で変化します）
+    </div>
+  </main>
+
+  <!-- クーポン -->
+  <main class="page" id="p-coupon">
+    <div class="section-title"><span class="emj" style="font-size:20px">🎟️</span> クーポン</div>
+    <div id="coupon-list"></div>
+  </main>
+
+  <!-- マイページ -->
+  <main class="page" id="p-my">
+    <div class="my-card" style="text-align:center;padding:24px 16px">
+      <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#A5D6A7,#66BB6A);margin:0 auto 12px;display:flex;align-items:center;justify-content:center">
+        <span class="emj" style="font-size:28px;color:#fff">👤</span>
+      </div>
+      <div style="font-size:16px;font-weight:500;color:#333;margin-bottom:4px">ゲストユーザー</div>
+      <div style="font-size:12px;color:#aaa;margin-bottom:14px">学籍番号でログインしよう</div>
+      <button class="btn-primary" style="max-width:220px;margin:0 auto">ログイン</button>
+    </div>
+    <div class="my-card">
+      <div class="my-row" onclick="go(5)"><span class="my-row-label"><span class="emj" style="">🎟️</span> クーポン</span><span class="emj" style="font-size:16px;color:#ccc">›</span></div>
+      <div class="my-row"><span class="my-row-label"><span class="emj" style="">🕘</span> 注文履歴</span><span class="emj" style="font-size:16px;color:#ccc">›</span></div>
+      <div class="my-row" onclick="showFavorites()"><span class="my-row-label"><span class="emj" style="">💚</span> お気に入りメニュー</span><span class="emj" style="font-size:16px;color:#ccc">›</span></div>
+      <div class="my-row" onclick="openPayPref()"><span class="my-row-label"><span class="emj" style="">💳</span> 決済方法</span><span style="font-size:12px;color:#999" id="pay-pref-label">未設定</span></div>
+    </div>
+    <div class="my-card">
+      <div class="my-row" onclick="startTutorial()"><span class="my-row-label"><span class="emj" style="">📘</span> 使い方を見る</span><span class="emj" style="font-size:16px;color:#ccc">›</span></div>
+      <div class="my-row"><span class="my-row-label"><span class="emj" style="">🔔</span> 通知設定</span><span class="emj" style="font-size:16px;color:#ccc">›</span></div>
+      <div class="my-row"><span class="my-row-label"><span class="emj" style="">❓</span> ヘルプ</span><span class="emj" style="font-size:16px;color:#ccc">›</span></div>
+    </div>
+  </main>
+
+  <!-- ナビ -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="go(0)"><span class="emj" style="">🏠</span><span>ホーム</span></div>
+    <div class="nav-item" onclick="goMenu()"><span class="emj" style="">📖</span><span>メニュー</span></div>
+    <div class="nav-item" onclick="go(2)"><span class="emj" style="">🛒</span><span>オーダー</span></div>
+    <div class="nav-item" onclick="go(3)"><span class="emj" style="">👥</span><span>混雑</span></div>
+    <div class="nav-item" onclick="go(5)"><span class="emj" style="">🎟️</span><span>クーポン</span></div>
+    <div class="nav-item" onclick="go(4)"><span class="emj" style="">👤</span><span>マイページ</span></div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- チュートリアル -->
+  <div class="tutorial-overlay" id="tutorial">
+    <div class="tutorial-box">
+      <div class="tut-icon" id="tut-icon"></div>
+      <div class="tut-title" id="tut-title"></div>
+      <div class="tut-text" id="tut-text"></div>
+      <div class="tut-dots" id="tut-dots"></div>
+      <div class="tut-btns">
+        <button class="tut-skip" onclick="closeTutorial()">スキップ</button>
+        <button class="tut-next" id="tut-next" onclick="nextTutorial()">次へ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 画像（著作権フリー / Unsplash・無料利用可。実際の提供メニューの写真ではなくイメージです）=====
+const IMG={
+  teishoku:'https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=500&q=70',
+  syogayaki:'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=500&q=70',
+  saba:'https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=500&q=70',
+  negitoro:'https://images.unsplash.com/photo-1583623025817-d180a2221d0a?w=500&q=70',
+  oyako:'https://images.unsplash.com/photo-1607301406259-dfb186e15de8?w=500&q=70',
+  curry:'https://images.unsplash.com/photo-1631292784640-2b24be784d5d?w=500&q=70',
+  tantan:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500&q=70',
+  ramen:'https://images.unsplash.com/photo-1591814468924-caf88d1232e1?w=500&q=70',
+  udon:'https://images.unsplash.com/photo-1618841557871-b4664fbf0cb3?w=500&q=70',
+  bentoKaraage:'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=500&q=70',
+  bentoSake:'https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?w=500&q=70',
+  bentoVeggie:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=70',
+  bentoMaku:'https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=500&q=70'
+};
+
+// ===== 画像フォールバック（読み込み失敗時は絵文字プレースホルダーに切替）=====
+function fallbackImg(emoji){
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='500' height='300'><rect width='100%' height='100%' fill='#F1F8E9'/><text x='50%' y='54%' font-size='110' text-anchor='middle' dominant-baseline='central'>${emoji}</text></svg>`);
+}
+function imgErr(el,emoji){
+  el.onerror=null;
+  el.src=fallbackImg(emoji);
+}
+
+// ===== メニューデータ =====
+const items=[
+  {id:0,emoji:'🍗',n:'チキン南蛮定食',cal:750,p:32,f:28,c:85,price:520,cat:'t',type:'main',img:IMG.teishoku,desc:'自家製タルタルソースたっぷり。ごはん・味噌汁・小鉢付き',allergens:['卵','小麦','大豆','鶏肉'],pop:true,isNew:false,limited:true},
+  {id:1,emoji:'🥩',n:'生姜焼き定食',cal:680,p:28,f:22,c:78,price:500,cat:'t',type:'main',img:IMG.syogayaki,desc:'豚ロースを特製生姜ダレで。キャベツの千切り添え',allergens:['小麦','大豆','豚肉','ごま']},
+  {id:2,emoji:'🐟',n:'鯖味噌定食',cal:620,p:30,f:18,c:72,price:490,cat:'t',type:'main',img:IMG.saba,desc:'脂のりのいい鯖を甘めの味噌で煮込みました',allergens:['大豆','さば']},
+  {id:3,emoji:'🍣',n:'ネギトロ丼',cal:550,p:24,f:12,c:76,price:450,cat:'d',type:'main',img:IMG.negitoro,desc:'新鮮なネギトロをたっぷりのせた一杯',allergens:['大豆'],pop:true},
+  {id:4,emoji:'🍚',n:'親子丼',cal:600,p:26,f:16,c:80,price:420,cat:'d',type:'main',img:IMG.oyako,desc:'ふわとろ卵でとじた定番の親子丼',allergens:['卵','小麦','大豆','鶏肉']},
+  {id:5,emoji:'🍛',n:'カツカレー',cal:890,p:30,f:35,c:105,price:530,cat:'d',type:'main',img:IMG.curry,desc:'サクサクのトンカツにスパイシーカレー',allergens:['小麦','大豆','豚肉','乳']},
+  {id:6,emoji:'🍜',n:'冷やし担々麺',cal:520,p:20,f:18,c:62,price:480,cat:'m',type:'main',img:IMG.tantan,desc:'ピリ辛ごまだれの冷やし麺。夏季限定',allergens:['小麦','ごま','落花生','大豆'],isNew:true,limited:true},
+  {id:7,emoji:'🍜',n:'醤油ラーメン',cal:480,p:18,f:15,c:58,price:400,cat:'m',type:'main',img:IMG.ramen,desc:'あっさり鶏ガラスープの王道醤油ラーメン',allergens:['小麦','大豆','卵','鶏肉']},
+  {id:8,emoji:'🍲',n:'きつねうどん',cal:380,p:12,f:8,c:60,price:350,cat:'m',type:'main',img:IMG.udon,desc:'だし香るつゆに甘く煮たお揚げをのせて',allergens:['小麦','大豆']},
+  {id:12,emoji:'🍱',n:'唐揚げ弁当',cal:720,p:30,f:26,c:88,price:480,cat:'bento',type:'main',img:IMG.bentoKaraage,desc:'ジューシーな唐揚げ4個入り。各校舎の受付カウンターで受け取れます',allergens:['小麦','大豆','鶏肉'],pop:true},
+  {id:13,emoji:'🍱',n:'鮭塩焼き弁当',cal:610,p:28,f:16,c:80,price:500,cat:'bento',type:'main',img:IMG.bentoSake,desc:'ふっくら焼き上げた鮭の塩焼き。校舎受け取り対応',allergens:['さけ','大豆']},
+  {id:14,emoji:'🥗',n:'ヘルシー野菜弁当',cal:480,p:16,f:10,c:74,price:450,cat:'bento',type:'main',img:IMG.bentoVeggie,desc:'彩り野菜たっぷりの軽めのお弁当。校舎受け取り対応',allergens:['大豆','ごま'],isNew:true},
+  {id:15,emoji:'🍱',n:'日替わり幕の内弁当',cal:680,p:26,f:20,c:90,price:520,cat:'bento',type:'main',img:IMG.bentoMaku,desc:'メイン＋副菜3品の日替わり弁当。校舎受け取り対応',allergens:['卵','小麦','大豆'],limited:true},
+  {id:9,n:'ごはん大盛り',cal:120,p:3,f:0,c:28,price:50,type:'addon'},
+  {id:10,n:'味噌汁',cal:45,p:3,f:1,c:5,price:80,type:'addon'},
+  {id:11,n:'サラダ',cal:60,p:2,f:3,c:6,price:120,type:'addon'}
+];
+const addons=items.filter(m=>m.type==='addon');
+function getItem(id){return items.find(m=>m.id===id);}
+const categories=[{key:'all',label:'すべて'},{key:'t',label:'定食'},{key:'d',label:'丼もの'},{key:'m',label:'麺'},{key:'bento',label:'🍱 お弁当'}];
+
+// ===== クーポン =====
+const coupons=[
+  {id:'c1',val:20,name:'全メニュー20円引き',cond:'500円以上のご注文で利用可',expire:'2026/7/31まで',used:false},
+  {id:'c2',val:20,name:'定食20円引きクーポン',cond:'定食カテゴリ限定',expire:'2026/7/15まで',used:false},
+  {id:'c3',val:30,name:'モバイルオーダー限定30円引き',cond:'アプリ注文で利用可',expire:'2026/7/10まで',used:false},
+  {id:'c4',val:20,name:'麺メニュー20円引き',cond:'麺カテゴリ限定',expire:'2026/8/31まで',used:false}
+];
+let appliedCoupon=null;
+
+// ===== 支払い方法 =====
+const payMethods=[
+  {id:'studentid',name:'学生証決済',sub:'チャージ残高から支払い',icon:'🎓',bg:'#E8F5E9'},
+  {id:'credit',name:'クレジットカード',sub:'VISA / Mastercard / JCB ほか',icon:'💳',bg:'#E3F2FD'},
+  {id:'qr',name:'QRコード決済',sub:'PayPay / 楽天ペイ / d払い ほか',icon:'📱',bg:'#FFF3E0'},
+  {id:'wallet',name:'タッチ決済',sub:'Apple Pay / Google Pay',icon:'⌚',bg:'#F3E5F5'}
+];
+let selectedPay=null;
+let prefPay=null;
+
+// ===== 受け取り場所（お弁当キャンパス受け取り）=====
+const pickupSpots=[
+  {id:'shokudo',name:'学生食堂カウンター',sub:'すべてのメニュー対応',icon:'🍚',bg:'#E8F5E9',x:150,y:150,color:'#4CAF50'},
+  {id:'hiiragi',name:'ひいらぎ棟 受付カウンター',sub:'お弁当のみ受け取り可',icon:'🏢',bg:'#E3F2FD',x:60,y:70,color:'#42A5F5'},
+  {id:'kaede',name:'かえで棟 受付カウンター',sub:'お弁当のみ受け取り可',icon:'🏢',bg:'#FFF3E0',x:245,y:75,color:'#FFA726'},
+  {id:'asunaro',name:'あすなろ棟 受付カウンター',sub:'お弁当のみ受け取り可',icon:'🏢',bg:'#F3E5F5',x:240,y:230,color:'#AB47BC'}
+];
+let selectedSpot='shokudo';
+const timeSlots=['11:30','12:00','12:30','13:00'];
+let selectedSlot='12:00';
+
+// ===== お気に入り =====
+let favorites=[];
+try{const saved=localStorage.getItem('wakaba_favorites');if(saved)favorites=JSON.parse(saved);}catch(e){}
+function isFav(id){return favorites.includes(id);}
+function toggleFav(id){
+  if(isFav(id))favorites=favorites.filter(f=>f!==id);
+  else favorites.push(id);
+  try{localStorage.setItem('wakaba_favorites',JSON.stringify(favorites));}catch(e){}
+  // 詳細ページのハート更新
+  const btn=document.getElementById('fav-btn');
+  if(btn){
+    const on=isFav(id);
+    btn.classList.toggle('on',on);
+    btn.querySelector('.emj').textContent=on?'❤️':'🤍';
+  }
+  toast(isFav(id)?'お気に入りに追加しました':'お気に入りから外しました');
+}
+
+const pgs=['p-home','p-menu','p-order','p-crowd','p-my','p-coupon'];
+const cart=[];
+
+// ===== あいさつ＆営業時間 =====
+function setGreeting(){
+  const h=new Date().getHours();
+  let g='こんにちは';
+  if(h<10)g='おはようございます';else if(h>=17)g='こんばんは';
+  document.getElementById('greeting-text').innerHTML=g+'！<strong>今日のおすすめ</strong>をチェック';
+}
+function setHours(){
+  const day=new Date().getDay();
+  const statusEl=document.getElementById('hours-status');
+  const timeEl=document.getElementById('hours-time');
+  const noteEl=document.getElementById('hours-note');
+  let mode='open';
+  if(day===0)mode='closed';else if(day===6)mode='short';else mode='open';
+  if(mode==='open'){
+    statusEl.className='hours-status hs-open';statusEl.textContent='営業中';
+    timeEl.textContent='11:00 - 14:30';noteEl.style.display='none';
+  }else if(mode==='short'){
+    statusEl.className='hours-status hs-short';statusEl.textContent='短縮営業';
+    timeEl.textContent='11:00 - 13:30';
+    noteEl.style.display='block';noteEl.textContent='⚠️ 本日は短縮営業です（13:30まで）';
+  }else{
+    statusEl.className='hours-status hs-closed';statusEl.textContent='本日休業';
+    timeEl.textContent='日・祝はお休みです';noteEl.style.display='none';
+  }
+}
+function toggleHours(){
+  document.getElementById('hours-detail').classList.toggle('show');
+  const c=document.getElementById('hours-chevron');
+  c.style.transform=c.style.transform==='rotate(180deg)'?'':'rotate(180deg)';
+}
+
+// ===== 混雑状況（時刻に応じて自動変化）=====
+// 各時間帯の混雑度(0-100)。昼のピーク(12:00-12:30)を最大に
+const crowdSlots=[
+  {from:'11:00',to:'11:30',level:20},
+  {from:'11:30',to:'12:00',level:45},
+  {from:'12:00',to:'12:30',level:92},
+  {from:'12:30',to:'13:00',level:65},
+  {from:'13:00',to:'13:30',level:30},
+  {from:'13:30',to:'14:30',level:15}
+];
+function crowdStyle(lv){
+  if(lv<40)return{txt:'空いている',emoji:'😊',color:'#388E3C',bar:'#81C784',cls:'lv-low',wait:'ほぼ待ちなし'};
+  if(lv<70)return{txt:'やや混雑',emoji:'😐',color:'#E65100',bar:'#FFB74D',cls:'lv-mid',wait:'約5分'};
+  return{txt:'混雑',emoji:'😣',color:'#C62828',bar:'#EF5350',cls:'lv-high',wait:'約10〜15分'};
+}
+function nowMinutes(){const d=new Date();return d.getHours()*60+d.getMinutes();}
+function toMin(hhmm){const[h,m]=hhmm.split(':').map(Number);return h*60+m;}
+function updateCrowd(){
+  const now=nowMinutes();
+  // 現在の時間帯を探す（営業時間外は一番近い/デモ用に昼想定）
+  let cur=crowdSlots.find(s=>now>=toMin(s.from)&&now<toMin(s.to));
+  let outside=false;
+  if(!cur){outside=true;cur=crowdSlots[2];} // 営業時間外はデモとしてピーク帯を表示
+  const st=crowdStyle(cur.level);
+  const circle=document.getElementById('crowd-circle');
+  circle.className='crowd-circle '+st.cls;
+  document.getElementById('crowd-emoji').innerHTML=st.emoji;
+  const label=document.getElementById('crowd-label');
+  label.textContent=st.txt;label.style.color=st.color;
+  document.getElementById('crowd-wait').textContent='待ち時間の目安: '+st.wait;
+  const nowEl=document.getElementById('crowd-now');
+  nowEl.textContent=outside?'（営業時間外：デモ表示）':`現在 ${cur.from}〜${cur.to} の状況`;
+  // 時間帯グリッド（現在の帯をハイライト）
+  const grid=document.getElementById('time-grid');
+  grid.innerHTML=crowdSlots.slice(1,5).map(s=>{
+    const ss=crowdStyle(s.level);
+    const isNow=!outside&&now>=toMin(s.from)&&now<toMin(s.to);
+    return `<div class="time-card" style="${isNow?'border-color:#4CAF50;background:#F9FBF6':''}"><div class="tc-time">${s.from}〜${s.to}${isNow?' <span style="color:#4CAF50">●今</span>':''}</div><div class="tc-bar"><div class="tc-bar-fill" style="width:${s.level}%;background:${ss.bar}"></div></div><div class="tc-label" style="color:${ss.color}">${ss.txt}</div></div>`;
+  }).join('');
+}
+
+// ===== ホームおすすめ =====
+function buildHome(){
+  const picks=items.filter(m=>m.pop||m.isNew);
+  document.getElementById('home-recommend').innerHTML=picks.map(m=>{
+    let b='';
+    if(m.pop)b+='<span class="badge badge-pop">人気</span>';
+    if(m.isNew)b+='<span class="badge badge-new">NEW</span>';
+    if(m.limited)b+='<span class="badge badge-limited">限定</span>';
+    return `<div class="rec-card" onclick="go(1);setTimeout(()=>showDetail(${m.id}),50)"><img class="rec-img" src="${m.img}" alt="${m.n}" loading="lazy" onerror="imgErr(this,'${m.emoji||'🍽️'}')"><div class="rec-body"><div class="rec-top"><div>${b}</div><div class="rec-price">¥${m.price}</div></div><div class="rec-name">${m.n}</div><div class="rec-desc">${m.desc}</div></div></div>`;
+  }).join('');
+}
+
+// ===== 日付セレクタ =====
+let selectedDate=0;
+function buildDates(){
+  const wd=['日','月','火','水','木','金','土'];
+  const today=new Date();
+  let html='';
+  for(let i=0;i<7;i++){
+    const d=new Date(today);d.setDate(today.getDate()+i);
+    const isToday=i===0;
+    const label=i===0?'今日':(i===1?'明日':wd[d.getDay()]);
+    html+=`<div class="date-chip${i===0?' active':''}${isToday?' today':''}" onclick="selectDate(${i},this)"><div class="dc-day">${label}</div><div class="dc-date">${d.getDate()}</div></div>`;
+  }
+  document.getElementById('date-selector').innerHTML=html;
+}
+function selectDate(i,el){
+  selectedDate=i;
+  document.querySelectorAll('.date-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  buildMenu();
+}
+
+// ===== ページ切替 =====
+function go(i){
+  pgs.forEach((p,j)=>document.getElementById(p).classList.toggle('active',j===i));
+  const navMap=[0,1,2,3,5,4];
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.nav-item')[navMap[i]].classList.add('active');
+  if(i===1)closeDetail();
+  if(i===2)rCart();
+  if(i===3)updateCrowd();
+  if(i===5)buildCoupons();
+  const act=document.querySelector('.page.active');if(act)act.scrollTop=0;
+}
+
+// ===== メニュー =====
+function buildCats(){
+  document.getElementById('cat-tabs').innerHTML=categories.map((c,i)=>
+    `<div class="cat-tab${i===0?' active':''}" onclick="filt(this,'${c.key}')">${c.label}</div>`).join('');
+}
+let currentCat='all';
+let favMode=false;
+function buildMenu(){
+  let mains;
+  if(favMode){
+    mains=items.filter(m=>m.type==='main'&&isFav(m.id));
+  }else{
+    mains=items.filter(m=>m.type==='main'&&(currentCat==='all'||m.cat===currentCat));
+  }
+  const favNote=favMode?`<div style="display:flex;align-items:center;justify-content:space-between;background:#FFEBEE;padding:10px 12px;border-radius:10px;margin-bottom:10px"><span style="font-size:12px;color:#C62828">❤️ お気に入りのメニュー</span><span style="font-size:12px;color:#4CAF50;cursor:pointer" onclick="exitFavMode()">すべて表示に戻す</span></div>`:'';
+  const note=(!favMode&&selectedDate>0)?`<div style="font-size:11px;color:#999;margin-bottom:10px;text-align:center;background:#FFF8E1;padding:8px;border-radius:8px">${selectedDate===1?'明日':selectedDate+'日後'}の予定メニューです（変更になる場合があります）</div>`:'';
+  if(!mains.length){
+    const emptyMsg=favMode?'お気に入りに登録したメニューがここに表示されます。<br>メニューの詳細ページでハートを押して登録できます。':'このカテゴリのメニューはありません';
+    document.getElementById('mlist').innerHTML=favNote+note+`<div class="menu-empty">${emptyMsg}</div>`;
+    return;
+  }
+  document.getElementById('mlist').innerHTML=favNote+note+mains.map(m=>
+    `<div class="menu-item"><img class="mi-thumb" src="${m.img}" alt="${m.n}" loading="lazy" onerror="imgErr(this,'${m.emoji||'🍽️'}')" onclick="showDetail(${m.id})"><div class="mi-info" onclick="showDetail(${m.id})"><div class="mi-name">${m.n}</div><div class="mi-cal">${m.cal}kcal</div></div><div class="mi-price">¥${m.price}</div><div class="mi-add" onclick="add(${m.id})"><span class="emj" style="">＋</span></div></div>`
+  ).join('');
+}
+function showFavorites(){
+  favMode=true;
+  go(1);
+  document.getElementById('date-selector').style.display='none';
+  document.getElementById('cat-tabs').style.display='none';
+  buildMenu();
+}
+function goMenu(){
+  if(favMode)exitFavMode();
+  go(1);
+}
+function exitFavMode(){
+  favMode=false;
+  document.getElementById('date-selector').style.display='';
+  document.getElementById('cat-tabs').style.display='';
+  buildMenu();
+}
+function filt(el,c){
+  favMode=false;
+  document.getElementById('date-selector').style.display='';
+  currentCat=c;
+  document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  buildMenu();
+}
+
+// ===== 詳細 =====
+let detailAddons={};
+let detailBaseId=null;
+function showDetail(id){
+  const m=getItem(id);
+  detailAddons={};detailBaseId=id;
+  const pkcal=m.p*4,fkcal=m.f*9,ckcal=m.c*4,tkcal=pkcal+fkcal+ckcal||1;
+  const ppk=Math.round(pkcal/tkcal*100),fpk=Math.round(fkcal/tkcal*100),cpk=Math.round(ckcal/tkcal*100);
+  const total=m.p+m.f+m.c||1;
+  const pp=Math.round(m.p/total*100),fp=Math.round(m.f/total*100),cp=Math.round(m.c/total*100);
+  const aHtml=m.allergens&&m.allergens.length?m.allergens.map(a=>`<span class="allergen-tag">${a}</span>`).join(''):'<span class="allergen-none">特定原材料等の表示対象なし</span>';
+  const ring=(pct,color)=>`<circle cx="28" cy="28" r="22" fill="none" stroke="#F0F0F0" stroke-width="5"/><circle cx="28" cy="28" r="22" fill="none" stroke="${color}" stroke-width="5" stroke-dasharray="${pct*1.38} 138.2" stroke-dashoffset="34.6" stroke-linecap="round"/>`;
+  const addonHtml=addons.map(a=>`<div class="addon-item"><div class="addon-left"><div class="addon-check" id="ac-${a.id}" onclick="toggleAddon(${a.id})"><span class="emj" style="">✓</span></div><div><div class="addon-name">${a.n}</div><div class="addon-cal">${a.cal}kcal</div></div></div><div class="addon-price">+¥${a.price}</div></div>`).join('');
+
+  document.getElementById('menu-main').style.display='none';
+  const d=document.getElementById('menu-detail');
+  d.style.display='block';
+  d.innerHTML=`
+    <div class="detail-back" onclick="closeDetail()"><span class="emj" style="">‹</span> メニュー一覧に戻る</div>
+    <div class="detail-card">
+      <img class="detail-img" src="${m.img}" alt="${m.n}" loading="lazy" onerror="imgErr(this,'${m.emoji||'🍽️'}')">
+      <div class="detail-img-note">※写真はイメージです</div>
+      <div class="detail-inner">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div style="flex:1"><div class="detail-name">${m.n}</div><div class="detail-kcal">${m.cal} kcal</div></div>
+          <div style="display:flex;flex-direction:column;align-items:end;gap:8px">
+            <div class="fav-btn${isFav(id)?' on':''}" id="fav-btn" onclick="toggleFav(${id})"><span class="emj">${isFav(id)?'❤️':'🤍'}</span></div>
+            <div class="detail-price">¥${m.price}</div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#999;margin-top:10px;line-height:1.7">${m.desc}</div>
+        <div class="pfc-section">
+          <div class="pfc-title">PFCバランス</div>
+          <div class="pfc-ring-wrap">
+            <div class="pfc-ring-item"><svg width="60" height="60" viewBox="0 0 56 56">${ring(ppk,'#42A5F5')}</svg><div class="pfc-ring-val" style="color:#1565C0">${m.p}g</div><div class="pfc-ring-label">たんぱく質</div></div>
+            <div class="pfc-ring-item"><svg width="60" height="60" viewBox="0 0 56 56">${ring(fpk,'#FFA726')}</svg><div class="pfc-ring-val" style="color:#E65100">${m.f}g</div><div class="pfc-ring-label">脂質</div></div>
+            <div class="pfc-ring-item"><svg width="60" height="60" viewBox="0 0 56 56">${ring(cpk,'#66BB6A')}</svg><div class="pfc-ring-val" style="color:#2E7D32">${m.c}g</div><div class="pfc-ring-label">炭水化物</div></div>
+          </div>
+          <div style="margin-top:12px">
+            <div class="pfc-row"><div class="pfc-label" style="color:#1565C0">P</div><div class="pfc-bar-bg"><div class="pfc-bar-fill" style="width:${pp}%;background:#42A5F5"></div></div><div class="pfc-val">${ppk}%</div></div>
+            <div class="pfc-row"><div class="pfc-label" style="color:#E65100">F</div><div class="pfc-bar-bg"><div class="pfc-bar-fill" style="width:${fp}%;background:#FFA726"></div></div><div class="pfc-val">${fpk}%</div></div>
+            <div class="pfc-row"><div class="pfc-label" style="color:#2E7D32">C</div><div class="pfc-bar-bg"><div class="pfc-bar-fill" style="width:${cp}%;background:#66BB6A"></div></div><div class="pfc-val">${cpk}%</div></div>
+          </div>
+        </div>
+        <div class="allergen-section">
+          <div class="allergen-title"><span class="emj" style="">⚠️</span> アレルゲン情報</div>
+          <div class="allergen-list">${aHtml}</div>
+        </div>
+        ${m.cat==='bento'?'':`<div class="addon-section">
+          <div class="addon-title"><span class="emj" style="">＋</span> 追加トッピング・単品</div>
+          ${addonHtml}
+        </div>`}
+        <button class="btn-primary" style="margin-top:18px" id="detail-add-btn" onclick="addWithAddons()">カートに追加する　¥${m.price}</button>
+      </div>
+    </div>`;
+  document.getElementById('p-menu').scrollTop=0;
+}
+function toggleAddon(id){
+  detailAddons[id]=!detailAddons[id];
+  document.getElementById('ac-'+id).classList.toggle('checked',detailAddons[id]);
+  const base=getItem(detailBaseId).price;
+  let extra=0;addons.forEach(a=>{if(detailAddons[a.id])extra+=a.price});
+  document.getElementById('detail-add-btn').textContent=`カートに追加する　¥${base+extra}`;
+}
+function closeDetail(){
+  document.getElementById('menu-main').style.display='block';
+  document.getElementById('menu-detail').style.display='none';
+}
+
+// ===== カート =====
+function add(id){
+  const m=getItem(id);
+  const e=cart.find(x=>x.id===id&&!x.addonText);
+  if(e)e.q++;else cart.push({id,n:m.n,p:m.price,q:1});
+  toast(m.n+' をカートに追加しました');
+  rCart();
+}
+function addWithAddons(){
+  const id=detailBaseId;const m=getItem(id);
+  const chosen=addons.filter(a=>detailAddons[a.id]);
+  if(!chosen.length){add(id);closeDetail();go(2);return;}
+  const addonNames=chosen.map(a=>a.n).join('・');
+  const addonPrice=chosen.reduce((s,a)=>s+a.price,0);
+  cart.push({id,n:m.n,p:m.price+addonPrice,q:1,addonText:addonNames});
+  toast(m.n+' をカートに追加しました');
+  closeDetail();go(2);
+}
+function rCart(){
+  const el=document.getElementById('cart');
+  if(!cart.length){
+    el.innerHTML='<div class="cart-empty"><div class="ce-circle"><span class="emj" style="">🛒</span></div><p>まだ何も入っていません</p><button class="btn-outline" onclick="go(1)">メニューを見る</button></div>';
+    return;
+  }
+  let sub=0,h='';
+  cart.forEach((x,i)=>{
+    sub+=x.p*x.q;
+    const addonLine=x.addonText?`<div style="font-size:11px;color:#4CAF50;margin-top:2px">＋${x.addonText}</div>`:'';
+    h+=`<div class="cart-item"><div style="flex:1"><div style="font-size:15px;font-weight:500">${x.n}</div>${addonLine}<div style="font-size:12px;color:#aaa;margin-top:2px">¥${x.p} × ${x.q}</div></div><div class="ci-qty"><button onclick="cq(${i},-1)"><span class="emj" style="">－</span></button><span>${x.q}</span><button onclick="cq(${i},1)"><span class="emj" style="">＋</span></button></div></div>`;
+  });
+
+  h+='<div class="cart-section-label">クーポン</div>';
+  if(appliedCoupon){
+    h+=`<div class="coupon-apply-row" onclick="go(5)"><div class="coupon-apply-left"><span class="emj" style="">🎟️</span> ${appliedCoupon.name}</div><span class="coupon-applied-tag">-¥${appliedCoupon.val}</span></div>`;
+  }else{
+    h+=`<div class="coupon-apply-row" onclick="go(5)"><div class="coupon-apply-left"><span class="emj" style="">🎟️</span> クーポンを使う</div><span class="emj" style="color:#ccc">›</span></div>`;
+  }
+
+  // 受け取り場所（お弁当が入っている場合に校舎受け取りが選べる）
+  const hasBento=cart.some(x=>getItem(x.id).cat==='bento');
+  const hasOther=cart.some(x=>getItem(x.id).cat!=='bento');
+  h+='<div class="cart-section-label">受け取り場所</div>';
+  if(hasBento&&hasOther){
+    h+='<div style="font-size:11px;color:#E65100;background:#FFF8E1;padding:8px 10px;border-radius:8px;margin-bottom:8px">⚠️ 通常メニューを含むため、学食カウンターのみ選択できます（校舎受け取りはお弁当のみ）</div>';
+    if(selectedSpot!=='shokudo')selectedSpot='shokudo';
+  }
+  h+=campusMapSVG();
+  pickupSpots.forEach(sp=>{
+    const isCampus=sp.id!=='shokudo';
+    const disabled=isCampus&&(!hasBento||hasOther);
+    const sel=selectedSpot===sp.id;
+    h+=`<div class="pay-option${sel?' selected':''}${disabled?' disabled':''}" onclick="selectSpot('${sp.id}')"><div class="pay-radio"></div><div class="pay-icon" style="background:${sp.bg}">${sp.icon}</div><div style="flex:1"><div class="pay-name">${sp.name}</div><div class="pay-sub">${sp.sub}</div></div></div>`;
+  });
+  if(hasBento&&!hasOther&&selectedSpot!=='shokudo'){
+    h+='<div class="cart-section-label">受け取り時間</div>';
+    h+='<div class="slot-chips">'+timeSlots.map(t=>`<div class="slot-chip${selectedSlot===t?' active':''}" onclick="selectSlot('${t}')">${t}</div>`).join('')+'</div>';
+  }
+
+  h+='<div class="cart-section-label">お支払い方法</div>';
+  if(prefPay&&selectedPay===null)selectedPay=prefPay;
+  payMethods.forEach(pm=>{
+    const sel=selectedPay===pm.id;
+    const prefTag=prefPay===pm.id?'<span style="font-size:10px;color:#4CAF50;margin-left:6px">登録済み</span>':'';
+    h+=`<div class="pay-option${sel?' selected':''}" onclick="selectPay('${pm.id}')"><div class="pay-radio"></div><div class="pay-icon" style="background:${pm.bg}">${pm.icon}</div><div style="flex:1"><div class="pay-name">${pm.name}${prefTag}</div><div class="pay-sub">${pm.sub}</div></div></div>`;
+  });
+
+  const discount=appliedCoupon?appliedCoupon.val:0;
+  const totalAmt=Math.max(0,sub-discount);
+  h+='<div style="margin-top:14px">';
+  h+=`<div class="summary-row"><span>小計</span><span>¥${sub}</span></div>`;
+  if(discount)h+=`<div class="summary-row discount"><span>クーポン割引</span><span>-¥${discount}</span></div>`;
+  h+=`<div class="summary-row total"><span>合計</span><span>¥${totalAmt}</span></div>`;
+  h+='</div>';
+
+  const ready=selectedPay!==null;
+  h+=`<button class="btn-primary" style="margin-top:8px" onclick="order()" ${ready?'':'disabled'}>${ready?'注文する':'支払い方法を選択してください'}</button>`;
+  el.innerHTML=h;
+}
+function selectPay(id){selectedPay=id;rCart();}
+function selectSpot(id){selectedSpot=id;rCart();}
+
+// キャンパスの簡易マップ（受け取り場所を点で表示、選択中を強調）
+function campusMapSVG(){
+  const pins=pickupSpots.map(sp=>{
+    const sel=selectedSpot===sp.id;
+    const r=sel?11:7;
+    const ring=sel?`<circle cx="${sp.x}" cy="${sp.y}" r="18" fill="${sp.color}" opacity="0.18"/>`:'';
+    const label=sel?`<text x="${sp.x}" y="${sp.y-24}" text-anchor="middle" font-size="11" font-weight="bold" fill="${sp.color}">${sp.name.replace(' 受付カウンター','').replace('カウンター','')}</text>`:'';
+    return `${ring}<circle cx="${sp.x}" cy="${sp.y}" r="${r}" fill="${sp.color}" stroke="#fff" stroke-width="2.5"/>${label}`;
+  }).join('');
+  return `<div style="background:#F1F6EC;border-radius:14px;padding:10px;margin-bottom:10px;border:.5px solid #E0EAD5">
+    <svg viewBox="0 0 300 290" width="100%" style="display:block;max-height:220px">
+      <rect x="0" y="0" width="300" height="290" fill="#F1F6EC"/>
+      <!-- 通路 -->
+      <path d="M150 150 L60 70 M150 150 L245 75 M150 150 L240 230" stroke="#D3E0C4" stroke-width="8" stroke-linecap="round"/>
+      <!-- 芝生・緑地 -->
+      <circle cx="150" cy="150" r="26" fill="#C5E1A5" opacity="0.5"/>
+      <!-- 建物ブロック -->
+      <rect x="30" y="45" width="60" height="45" rx="6" fill="#E3F2FD" stroke="#90CAF9"/>
+      <rect x="215" y="50" width="60" height="45" rx="6" fill="#FFF3E0" stroke="#FFCC80"/>
+      <rect x="210" y="205" width="62" height="46" rx="6" fill="#F3E5F5" stroke="#CE93D8"/>
+      <rect x="118" y="128" width="64" height="44" rx="6" fill="#E8F5E9" stroke="#A5D6A7"/>
+      <text x="150" y="153" text-anchor="middle" font-size="9" fill="#4CAF50">学生食堂</text>
+      ${pins}
+    </svg>
+    <div style="font-size:10px;color:#999;text-align:center;margin-top:2px">タップまたは下のリストから受け取り場所を選べます（配置イメージ）</div>
+  </div>`;
+}
+function selectSlot(t){selectedSlot=t;rCart();}
+function goBento(){go(1);const tabs=document.querySelectorAll('.cat-tab');if(tabs.length)filt(tabs[tabs.length-1],'bento');}
+function cq(i,d){cart[i].q+=d;if(cart[i].q<=0)cart.splice(i,1);rCart();}
+
+function order(){
+  if(selectedPay===null)return;
+  if(appliedCoupon){const c=coupons.find(x=>x.id===appliedCoupon.id);if(c)c.used=true;}
+  const num='A-'+String(Math.floor(Math.random()*90)+10);
+  const payName=payMethods.find(p=>p.id===selectedPay).name;
+  const spot=pickupSpots.find(s=>s.id===selectedSpot);
+  const isCampus=selectedSpot!=='shokudo';
+  const spotLine=`<div style="font-size:13px;color:#555;margin-bottom:10px;background:#FAFFF5;border-radius:10px;padding:10px"><div style="font-size:11px;color:#999;margin-bottom:2px">受け取り場所</div>${spot.icon} ${spot.name}${isCampus?`<div style="font-size:12px;color:#4CAF50;margin-top:2px">${selectedSlot}ごろお届け予定</div>`:''}</div>`;
+  document.getElementById('cart').innerHTML=`
+    <div class="order-done">
+      <div class="od-circle"><span class="emj" style="">✓</span></div>
+      <div style="font-size:17px;font-weight:500;margin-bottom:6px">注文が完了しました</div>
+      <div style="font-size:12px;color:#aaa;margin-bottom:16px">${payName}でお支払い</div>
+      <div style="background:#fff;border:.5px solid #E8F5E9;border-radius:16px;padding:18px;max-width:280px;margin:0 auto">
+        <div style="font-size:13px;color:#999;margin-bottom:6px">受付番号</div>
+        <div style="font-size:36px;font-weight:600;color:#4CAF50;margin-bottom:10px">${num}</div>
+        ${spotLine}
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;background:#F1F8E9;border-radius:10px;padding:10px;font-size:13px;color:#2E7D32">
+          <span class="emj" style="font-size:20px">🔔</span>
+          <span>${isCampus?'お届け完了でスマホにお知らせします':'調理完了でスマホにお知らせします'}</span>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#bbb;margin-top:14px">${isCampus?'通知が届いたら受付カウンターへ':'通知が届いたら受け取りカウンターへ'}</div>
+      <button class="btn-outline" style="margin-top:20px;max-width:200px;margin-left:auto;margin-right:auto" onclick="resetAfterOrder()">ホームに戻る</button>
+    </div>`;
+  setTimeout(()=>{toast(isCampus?'🔔 '+num+' のお弁当が'+spot.name.replace(' 受付カウンター','')+'に届きました！':'🔔 '+num+' のお料理ができました！カウンターへどうぞ');},3000);
+  cart.length=0;appliedCoupon=null;selectedPay=prefPay;selectedSpot='shokudo';
+}
+function resetAfterOrder(){go(0);}
+
+// ===== クーポン =====
+function buildCoupons(){
+  document.getElementById('coupon-list').innerHTML=coupons.map(c=>{
+    const isApplied=appliedCoupon&&appliedCoupon.id===c.id;
+    let btn;
+    if(c.used)btn='<button class="coupon-btn used" disabled>使用済み</button>';
+    else if(isApplied)btn=`<button class="coupon-btn used" onclick="removeCoupon()">適用中（外す）</button>`;
+    else btn=`<button class="coupon-btn" onclick="applyCoupon('${c.id}')">使う</button>`;
+    return `<div class="coupon-card"><div class="coupon-notch top"></div><div class="coupon-notch bottom"></div><div class="coupon-left"><div class="coupon-val"><small>¥</small>${c.val}</div><div class="coupon-unit">OFF</div></div><div class="coupon-right"><div class="coupon-name">${c.name}</div><div class="coupon-cond">${c.cond}</div><div class="coupon-expire">${c.expire}</div>${btn}</div></div>`;
+  }).join('');
+}
+function applyCoupon(id){
+  appliedCoupon=coupons.find(c=>c.id===id);
+  toast('クーポンを適用しました');
+  buildCoupons();
+  setTimeout(()=>go(2),500);
+}
+function removeCoupon(){appliedCoupon=null;buildCoupons();}
+
+// ===== 決済方法の事前登録 =====
+function openPayPref(){
+  const names=payMethods.map((p,i)=>`${i+1}. ${p.name}`).join('\n');
+  const ans=prompt('事前登録する決済方法を選んでください（番号を入力）\n\n'+names);
+  const idx=parseInt(ans)-1;
+  if(idx>=0&&idx<payMethods.length){
+    prefPay=payMethods[idx].id;selectedPay=prefPay;
+    document.getElementById('pay-pref-label').textContent=payMethods[idx].name;
+    toast(payMethods[idx].name+' を登録しました');
+  }
+}
+
+// ===== トースト =====
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+// ===== チュートリアル =====
+const tutSteps=[
+  {icon:'🌿',bg:'#E8F5E9',title:'わかばへようこそ',text:'食券機に並ばずスマホから注文できる学食アプリです。使い方をかんたんに説明します。'},
+  {icon:'📖',bg:'#E3F2FD',title:'メニューを選ぶ',text:'「メニュー」タブから料理を選べます。写真や名前をタップすると、カロリー・栄養バランス・アレルゲンの詳細が見られます。'},
+  {icon:'🛒',bg:'#FFF3E0',title:'注文する',text:'カートに入れて支払い方法を選ぶだけ。クーポンを使えばさらにお得に。事前に決済方法を登録しておくとスムーズです。'},
+  {icon:'🔔',bg:'#F3E5F5',title:'呼び出しで受け取り',text:'料理ができるとスマホに通知が届きます。並ばず受け取れるので、混雑する時間帯も安心です。'},
+  {icon:'🍱',bg:'#FFF3E0',title:'お弁当は校舎で受け取り',text:'お弁当メニューなら、ひいらぎ棟・かえで棟・あすなろ棟の受付カウンターでも受け取れます。食堂まで行く時間がない日にぴったり！'},
+  {icon:'📊',bg:'#E8F5E9',title:'混雑状況もチェック',text:'「混雑」タブで今の混み具合や時間帯ごとの予測が見られます。空いている時間をねらって利用しましょう！'}
+];
+let tutIndex=0;
+function startTutorial(){tutIndex=0;showTutStep();document.getElementById('tutorial').classList.add('show');}
+function showTutStep(){
+  const s=tutSteps[tutIndex];
+  const icon=document.getElementById('tut-icon');
+  icon.textContent=s.icon;icon.style.background=s.bg;
+  document.getElementById('tut-title').textContent=s.title;
+  document.getElementById('tut-text').textContent=s.text;
+  document.getElementById('tut-dots').innerHTML=tutSteps.map((_,i)=>`<div class="tut-dot${i===tutIndex?' active':''}"></div>`).join('');
+  document.getElementById('tut-next').textContent=tutIndex===tutSteps.length-1?'はじめる':'次へ';
+}
+function nextTutorial(){if(tutIndex<tutSteps.length-1){tutIndex++;showTutStep();}else closeTutorial();}
+function closeTutorial(){
+  document.getElementById('tutorial').classList.remove('show');
+  try{localStorage.setItem('wakaba_tut_done','1');}catch(e){}
+}
+function maybeShowTutorial(){
+  let done=false;
+  try{done=localStorage.getItem('wakaba_tut_done')==='1';}catch(e){}
+  if(!done)startTutorial();
+}
+
+// ===== 初期化 =====
+setGreeting();setHours();updateCrowd();buildHome();buildDates();buildCats();buildMenu();rCart();maybeShowTutorial();
+</script>
+</body>
+</html>
